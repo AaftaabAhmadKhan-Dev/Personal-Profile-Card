@@ -159,20 +159,31 @@
       const themeIcon = document.getElementById('themeIcon');
       const metaTheme = document.querySelector('meta[name="theme-color"]');
       const defaults = { name: 'Alex Morgan', role: 'Creative Frontend Developer', bio: 'I turn thoughtful ideas into clear, approachable digital experiences. I care about the details—from a smooth interaction to the way a page feels on every screen.', skills: ['HTML & CSS', 'JavaScript', 'React'], focusTitle: 'Designing for people', focusDescription: 'Accessible interfaces, tiny details, and better everyday experiences.', email: 'alex.morgan@example.com', location: 'Based in San Francisco, CA', availability: 'Open to collaboration' };
-      let profile = defaults;
-      try { profile = { ...defaults, ...JSON.parse(localStorage.getItem('skill-vault-profile') || '{}') }; } catch { /* Keep default profile if saved data is invalid. */ }
-      const initials = profile.name.split(/\s+/).map(part => part[0] || '').join('').slice(0, 2).toUpperCase();
-      document.getElementById('profileName').textContent = profile.name;
-      document.title = `Skill Vault — ${profile.name}`;
-      document.querySelector('.role').textContent = profile.role;
-      document.querySelector('.bio').textContent = profile.bio;
-      document.getElementById('avatar').textContent = initials;
-      document.getElementById('avatar').setAttribute('aria-label', `${profile.name} initials`);
-      document.querySelector('.skills').innerHTML = profile.skills.map(skill => `<span class="skill">${escapeHtml(skill)}</span>`).join('');
-      document.querySelector('.focus-card strong').textContent = profile.focusTitle;
-      document.querySelector('.focus-card div span').textContent = profile.focusDescription;
-      document.getElementById('locationText').textContent = profile.location;
-      document.getElementById('availabilityText').textContent = profile.availability;
+      function localProfile() {
+        try { return { ...defaults, ...JSON.parse(localStorage.getItem('skill-vault-profile') || '{}') }; }
+        catch { return { ...defaults }; }
+      }
+      let profile = localProfile();
+      function renderProfile(nextProfile) {
+        profile = { ...defaults, ...nextProfile, skills: Array.isArray(nextProfile.skills) ? nextProfile.skills : defaults.skills };
+        const initials = profile.name.split(/\s+/).map(part => part[0] || '').join('').slice(0, 2).toUpperCase();
+        document.getElementById('profileName').textContent = profile.name;
+        document.title = `Skill Vault — ${profile.name}`;
+        document.querySelector('.role').textContent = profile.role;
+        document.querySelector('.bio').textContent = profile.bio;
+        document.getElementById('avatar').textContent = initials;
+        document.getElementById('avatar').setAttribute('aria-label', `${profile.name} initials`);
+        document.querySelector('.skills').innerHTML = profile.skills.map(skill => `<span class="skill">${escapeHtml(skill)}</span>`).join('');
+        document.querySelector('.focus-card strong').textContent = profile.focusTitle;
+        document.querySelector('.focus-card div span').textContent = profile.focusDescription;
+        document.getElementById('locationText').textContent = profile.location;
+        document.getElementById('availabilityText').textContent = profile.availability;
+      }
+      renderProfile(profile);
+      fetch(`https://raw.githubusercontent.com/AaftaabAhmadKhan-Dev/personalprofilecard.github.io/main/profile.json?cache=${Date.now()}`, { cache: 'no-store' })
+        .then(response => response.ok ? response.json() : null)
+        .then(savedProfile => { if (savedProfile && typeof savedProfile === 'object') renderProfile(savedProfile); })
+        .catch(() => { /* Keep the browser's saved profile or sample values if the shared file is unavailable. */ });
       function escapeHtml(value) { const node = document.createElement('span'); node.textContent = value; return node.innerHTML; }
       const savedTheme = localStorage.getItem('profile-card-theme');
       const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
@@ -193,19 +204,18 @@
         localStorage.setItem('profile-card-theme', next);
       });
 
-      const email = profile.email;
       const copyButton = document.getElementById('copyEmail');
       const copyLabel = document.getElementById('copyLabel');
       const toast = document.getElementById('toast');
       let toastTimer;
       copyButton.addEventListener('click', async () => {
         try {
-          await navigator.clipboard.writeText(email);
+          await navigator.clipboard.writeText(profile.email);
           copyLabel.textContent = 'Email copied';
-          toast.textContent = `${email} copied to clipboard`;
+          toast.textContent = `${profile.email} copied to clipboard`;
         } catch {
-          copyLabel.textContent = email;
-          toast.textContent = `Sample email: ${email}`;
+          copyLabel.textContent = profile.email;
+          toast.textContent = `Email: ${profile.email}`;
         }
         toast.classList.add('show');
         clearTimeout(toastTimer);
