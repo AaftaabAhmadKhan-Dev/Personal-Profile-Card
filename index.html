@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#f4f3ef">
   <meta name="description" content="Skill Vault — a personal profile card.">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
-  <title>Skill Vault — Alex Morgan</title>
+  <title>Skill Vault</title>
   <style>
     :root {
       color-scheme: light;
@@ -170,7 +170,6 @@
         profile = { ...defaults, ...nextProfile, skills: Array.isArray(nextProfile.skills) ? nextProfile.skills : defaults.skills };
         const initials = profile.name.split(/\s+/).map(part => part[0] || '').join('').slice(0, 2).toUpperCase();
         document.getElementById('profileName').textContent = profile.name;
-        document.title = `Skill Vault — ${profile.name}`;
         document.querySelector('.role').textContent = profile.role;
         document.querySelector('.bio').textContent = profile.bio;
         document.getElementById('avatar').textContent = initials;
