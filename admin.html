@@ -24,7 +24,6 @@
     .grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
     .field { display:flex; flex-direction:column; gap:7px; }
     .field.full { grid-column:1/-1; }
-    .token-field { padding:14px; border:1px solid var(--line); border-radius:12px; background:var(--soft); }
     label { font-size:12px; font-weight:700; }
     input,textarea { width:100%; padding:11px 12px; border:1px solid var(--line); border-radius:10px; outline:none; background:var(--card); color:var(--ink); font-size:14px; }
     textarea { min-height:88px; resize:vertical; line-height:1.5; }
@@ -69,7 +68,6 @@
       <p class="sub">Update your profile and publish it so the same information appears on every device.</p>
       <form id="profileForm">
         <div class="grid">
-          <div class="field full token-field"><label for="githubToken">GitHub fine-grained token</label><input id="githubToken" type="password" autocomplete="new-password" spellcheck="false" placeholder="Paste a token with Contents: read and write for this repository"><p class="hint">Create a fine-grained token for <strong>personalprofilecard.github.io</strong> with Contents read and write access. The token is used only for this save and cleared afterward. <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">Create token</a></p></div>
           <div class="field"><label for="name">Name</label><input id="name" name="name" required maxlength="70"></div>
           <div class="field"><label for="role">Professional role</label><input id="role" name="role" required maxlength="90"></div>
           <div class="field full"><label for="bio">Introduction</label><textarea id="bio" name="bio" required maxlength="500"></textarea></div>
@@ -86,30 +84,30 @@
       <div class="toolbar"><span aria-hidden="true"></span><button class="logout" id="logoutButton" type="button">Sign out</button></div>
     </section>
   </main>
+  <script src="api-config.js"></script>
   <script>
     (() => {
       const DEMO_EMAIL = 'aaftaabahmadkhan.mail@gmail.com';
       const DEMO_PASSWORD = '1234';
       const defaults = { name:'Alex Morgan', role:'Creative Frontend Developer', bio:'I turn thoughtful ideas into clear, approachable digital experiences. I care about the details—from a smooth interaction to the way a page feels on every screen.', skills:['HTML & CSS','JavaScript','React'], focusTitle:'Designing for people', focusDescription:'Accessible interfaces, tiny details, and better everyday experiences.', email:'alex.morgan@example.com', location:'Based in San Francisco, CA', availability:'Open to collaboration' };
-      const profileApi = 'https://api.github.com/repos/AaftaabAhmadKhan-Dev/personalprofilecard.github.io/contents/profile.json';
+      const API_URL = (window.SKILL_VAULT_API_URL || '').replace(/\/$/, '');
+      const ADMIN_EMAIL_KEY = 'skill-vault-admin-email';
+      const ADMIN_PASSWORD_KEY = 'skill-vault-admin-password';
       const loginPanel = document.getElementById('loginPanel');
       const editorPanel = document.getElementById('editorPanel');
       const loginForm = document.getElementById('loginForm');
       const profileForm = document.getElementById('profileForm');
       const fields = ['name','role','bio','email','focusTitle','focusDescription','location','availability'];
-      let profileSha = null;
       function getLocalProfile() {
         try { return { ...defaults, ...JSON.parse(localStorage.getItem('skill-vault-profile') || '{}') }; }
         catch { return { ...defaults }; }
       }
       async function loadProfile() {
-        const response = await fetch(`${profileApi}?ref=main`, { headers:{ Accept:'application/vnd.github+json' }, cache:'no-store' });
-        if (response.status === 404) { profileSha = null; return getLocalProfile(); }
-        if (!response.ok) throw new Error('Could not load the shared profile.');
-        const file = await response.json();
-        profileSha = file.sha;
-        const bytes = Uint8Array.from(atob(file.content.replace(/\s/g,'')), character => character.charCodeAt(0));
-        return { ...defaults, ...JSON.parse(new TextDecoder().decode(bytes)) };
+        if (!API_URL) return getLocalProfile();
+        const shared = await fetch(`${API_URL}/profile`, { cache:'no-store' });
+        if (shared.status === 404) return getLocalProfile();
+        if (!shared.ok) throw new Error('Could not load the shared profile.');
+        return { ...defaults, ...await shared.json() };
       }
       function fillForm(profile) {
         fields.forEach(key => { profileForm.elements[key].value = profile[key] || ''; });
@@ -130,54 +128,41 @@
         loginPanel.hidden = true; editorPanel.hidden = false;
         document.getElementById('saveMessage').textContent = 'Loading shared profile…';
         try { fillForm(await loadProfile()); document.getElementById('saveMessage').textContent = ''; }
-        catch { fillForm(getLocalProfile()); document.getElementById('saveMessage').textContent = 'Could not reach GitHub. Check your connection before saving.'; }
+        catch { fillForm(getLocalProfile()); document.getElementById('saveMessage').textContent = 'Could not reach the shared profile service. Check your connection before saving.'; }
       }
-      if (sessionStorage.getItem('skill-vault-admin') === 'signed-in') showEditor();
+      if (sessionStorage.getItem('skill-vault-admin') === 'signed-in' && sessionStorage.getItem(ADMIN_PASSWORD_KEY)) showEditor();
+      else sessionStorage.removeItem('skill-vault-admin');
       loginForm.addEventListener('submit', event => {
         event.preventDefault();
         const email = document.getElementById('loginEmail').value.trim().toLowerCase();
         const password = document.getElementById('loginPassword').value;
         if (email === DEMO_EMAIL && password === DEMO_PASSWORD) {
           sessionStorage.setItem('skill-vault-admin','signed-in');
+          sessionStorage.setItem(ADMIN_EMAIL_KEY, email);
+          sessionStorage.setItem(ADMIN_PASSWORD_KEY, password);
           document.getElementById('loginMessage').textContent = '';
           showEditor();
         } else document.getElementById('loginMessage').textContent = 'Email or password is incorrect. Please try again.';
       });
       profileForm.addEventListener('submit', async event => {
         event.preventDefault();
-        const tokenInput = document.getElementById('githubToken');
-        let token = tokenInput.value.trim();
-        tokenInput.value = '';
         const status = document.getElementById('saveMessage');
-        if (!token) { status.textContent = 'Enter your fine-grained GitHub token to publish these changes.'; return; }
+        if (!API_URL) { status.textContent = 'The secure backend is not connected yet.'; return; }
         const formData = new FormData(profileForm);
         const data = Object.fromEntries(formData.entries());
         data.skills = formData.getAll('skills').map(value => value.trim()).filter(Boolean);
-        const headers = { Accept:'application/vnd.github+json', Authorization:`Bearer ${token}`, 'X-GitHub-Api-Version':'2022-11-28' };
         status.textContent = 'Publishing profile…';
         try {
-          if (!profileSha) {
-            const current = await fetch(`${profileApi}?ref=main`, { headers, cache:'no-store' });
-            if (current.ok) profileSha = (await current.json()).sha;
-            else if (current.status !== 404) throw new Error('GitHub could not read the repository. Check the token permissions.');
-          }
-          const bytes = new TextEncoder().encode(JSON.stringify(data, null, 2) + '\n');
-          let binary = ''; bytes.forEach(byte => { binary += String.fromCharCode(byte); });
-          const body = { message:'Update Skill Vault profile', content:btoa(binary), branch:'main' };
-          if (profileSha) body.sha = profileSha;
-          const response = await fetch(profileApi, { method:'PUT', headers:{ ...headers, 'Content-Type':'application/json' }, body:JSON.stringify(body) });
+          const response = await fetch(`${API_URL}/profile`, { method:'POST', headers:{ 'Content-Type':'application/json' }, body:JSON.stringify({ email:sessionStorage.getItem(ADMIN_EMAIL_KEY), password:sessionStorage.getItem(ADMIN_PASSWORD_KEY), profile:data }) });
           if (!response.ok) {
             const error = await response.json().catch(() => ({}));
-            throw new Error(error.message || 'GitHub could not save the profile. Check the token permissions.');
+            throw new Error(error.error || 'Could not publish the profile. Please try again.');
           }
-          const result = await response.json();
-          profileSha = result.content.sha;
+          await response.json();
           localStorage.setItem('skill-vault-profile', JSON.stringify(data));
           status.textContent = 'Profile published. Refresh the main page in a moment to see it on any device.';
         } catch (error) {
-          status.textContent = error.message || 'Could not publish the profile. Check your connection and token permissions.';
-        } finally {
-          token = null;
+          status.textContent = error.message || 'Could not publish the profile. Check your connection and try again.';
         }
       });
       document.getElementById('addSkill').addEventListener('click', () => {
@@ -187,6 +172,8 @@
       });
       document.getElementById('logoutButton').addEventListener('click', () => {
         sessionStorage.removeItem('skill-vault-admin');
+        sessionStorage.removeItem(ADMIN_EMAIL_KEY);
+        sessionStorage.removeItem(ADMIN_PASSWORD_KEY);
         editorPanel.hidden = true;
         loginPanel.hidden = false;
         loginForm.reset();

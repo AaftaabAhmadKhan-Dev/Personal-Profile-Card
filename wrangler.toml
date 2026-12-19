@@ -1,0 +1,13 @@
+name = "skill-vault-api"
+main = "worker/index.js"
+compatibility_date = "2026-12-19"
+workers_dev = true
+
+[vars]
+SITE_ORIGIN = "https://aaftaabahmadkhan-dev.github.io"
+ADMIN_EMAIL = "aaftaabahmadkhan.mail@gmail.com"
+ADMIN_PASSWORD = "1234"
+
+[[kv_namespaces]]
+binding = "PROFILE_KV"
+id = "5bb06acbdfc74750b1708468c132e597"

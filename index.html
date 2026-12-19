@@ -151,6 +151,7 @@
     </article>
   </main>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="api-config.js"></script>
   <script>
     (() => {
       const root = document.documentElement;
@@ -180,10 +181,13 @@
         document.getElementById('availabilityText').textContent = profile.availability;
       }
       renderProfile(profile);
-      fetch(`https://raw.githubusercontent.com/AaftaabAhmadKhan-Dev/personalprofilecard.github.io/main/profile.json?cache=${Date.now()}`, { cache: 'no-store' })
-        .then(response => response.ok ? response.json() : null)
-        .then(savedProfile => { if (savedProfile && typeof savedProfile === 'object') renderProfile(savedProfile); })
-        .catch(() => { /* Keep the browser's saved profile or sample values if the shared file is unavailable. */ });
+      const profileApi = (window.SKILL_VAULT_API_URL || '').replace(/\/$/, '');
+      if (profileApi) {
+        fetch(`${profileApi}/profile?cache=${Date.now()}`, { cache: 'no-store' })
+          .then(response => response.ok ? response.json() : null)
+          .then(savedProfile => { if (savedProfile && typeof savedProfile === 'object') renderProfile(savedProfile); })
+          .catch(() => { /* Keep the browser's saved profile or sample values if the shared profile is unavailable. */ });
+      }
       function escapeHtml(value) { const node = document.createElement('span'); node.textContent = value; return node.innerHTML; }
       const savedTheme = localStorage.getItem('profile-card-theme');
       const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
