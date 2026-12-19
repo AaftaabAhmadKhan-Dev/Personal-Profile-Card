@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f4f3ef">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <title>Skill Vault — Admin</title>
   <style>
     :root { color-scheme:dark; --page:#171a18; --card:#202522; --ink:#f3f4ee; --muted:#a3aaa1; --line:#343b35; --accent:#b8ef69; --soft:#292f2a; --shadow:0 20px 70px rgba(0,0,0,.28); }
@@ -160,7 +161,7 @@
           }
           await response.json();
           localStorage.setItem('skill-vault-profile', JSON.stringify(data));
-          status.textContent = 'Profile published. Refresh the main page in a moment to see it on any device.';
+          status.textContent = 'Profile published. The main page updates automatically within a few seconds.';
         } catch (error) {
           status.textContent = error.message || 'Could not publish the profile. Check your connection and try again.';
         }

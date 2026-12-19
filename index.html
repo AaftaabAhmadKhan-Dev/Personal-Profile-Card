@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f4f3ef">
   <meta name="description" content="Skill Vault — a personal profile card.">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <title>Skill Vault — Alex Morgan</title>
   <style>
     :root {
@@ -180,13 +181,24 @@
         document.getElementById('locationText').textContent = profile.location;
         document.getElementById('availabilityText').textContent = profile.availability;
       }
-      renderProfile(profile);
       const profileApi = (window.SKILL_VAULT_API_URL || '').replace(/\/$/, '');
+      renderProfile(profile);
+      async function refreshProfile() {
+        if (!profileApi || document.visibilityState === 'hidden') return;
+        try {
+          const response = await fetch(`${profileApi}/profile?cache=${Date.now()}`, { cache: 'no-store' });
+          if (!response.ok) return;
+          const savedProfile = await response.json();
+          if (!savedProfile || typeof savedProfile !== 'object') return;
+          const nextProfile = { ...defaults, ...savedProfile, skills: Array.isArray(savedProfile.skills) ? savedProfile.skills : defaults.skills };
+          const hasChanges = Object.keys(defaults).some(key => JSON.stringify(profile[key]) !== JSON.stringify(nextProfile[key]));
+          if (hasChanges) renderProfile(nextProfile);
+        } catch { /* Keep the last displayed profile while temporarily offline. */ }
+      }
       if (profileApi) {
-        fetch(`${profileApi}/profile?cache=${Date.now()}`, { cache: 'no-store' })
-          .then(response => response.ok ? response.json() : null)
-          .then(savedProfile => { if (savedProfile && typeof savedProfile === 'object') renderProfile(savedProfile); })
-          .catch(() => { /* Keep the browser's saved profile or sample values if the shared profile is unavailable. */ });
+        refreshProfile();
+        window.setInterval(refreshProfile, 5000);
+        document.addEventListener('visibilitychange', refreshProfile);
       }
       function escapeHtml(value) { const node = document.createElement('span'); node.textContent = value; return node.innerHTML; }
       const savedTheme = localStorage.getItem('profile-card-theme');
