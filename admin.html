@@ -42,7 +42,8 @@
     .message { min-height:19px; margin:12px 0 0; color:var(--muted); font-size:12px; }
     .login { width:min(100%,430px); margin:8vh auto 0; }
     .login .grid { grid-template-columns:1fr; }
-    .note { margin-top:20px; padding:12px 14px; border:1px solid var(--line); border-radius:11px; background:var(--soft); color:var(--muted); font-size:11px; line-height:1.6; }
+    .admin-footer { margin:28px auto 0; padding:17px 12px 0; border-top:1px solid var(--line); color:var(--muted); text-align:center; font-size:12px; line-height:1.7; }
+    .admin-footer strong { color:var(--ink); }
     .toolbar { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:22px; padding-top:19px; border-top:1px solid var(--line); }
     .logout { padding:10px 16px; border:1px solid var(--line); border-radius:9px; background:var(--soft); color:var(--ink); font-size:14px; font-weight:700; cursor:pointer; }
     @media(max-width:560px) { .grid { grid-template-columns:1fr; } .field.full { grid-column:auto; } header { margin-bottom:16px; } .actions { align-items:flex-start; flex-direction:column; } }
@@ -57,12 +58,11 @@
       <p class="sub">Sign in to update the information shown on your Skill Vault profile.</p>
       <form id="loginForm">
         <div class="grid">
-          <div class="field"><label for="loginEmail">Email address</label><input id="loginEmail" type="email" autocomplete="username" required></div>
-          <div class="field"><label for="loginPassword">Password</label><input id="loginPassword" type="password" autocomplete="current-password" required></div>
+          <div class="field"><label for="loginEmail">Email address</label><input id="loginEmail" type="email" autocomplete="off" required></div>
+          <div class="field"><label for="loginPassword">Password</label><input id="loginPassword" type="password" autocomplete="new-password" required></div>
         </div>
         <div class="actions"><button class="primary" type="submit">Sign in</button></div><p class="message" id="loginMessage" role="alert"></p>
       </form>
-      <div class="note"><strong>Admin Credentials</strong><br>Email:- skillvault@email.com<br>Password:- 1234</div>
     </section>
     <section class="panel" id="editorPanel" hidden aria-labelledby="editorHeading">
       <p class="eyebrow">Profile settings</p><h1 id="editorHeading">Edit your profile</h1>
@@ -85,6 +85,7 @@
       <div class="toolbar"><span aria-hidden="true"></span><button class="logout" id="logoutButton" type="button">Sign out</button></div>
     </section>
   </main>
+  <footer class="admin-footer"><strong>Demo Admin Credentials</strong><br>Email: skillvault@email.com · Password: 1234</footer>
   <script src="api-config.js"></script>
   <script>
     (() => {
