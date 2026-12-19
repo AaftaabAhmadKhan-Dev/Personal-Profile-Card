@@ -1,0 +1,15 @@
+{
+  "name": "Aaftaab Ahmad Khan",
+  "role": "Software Engineer",
+  "bio": "I turn thoughtful ideas into clear, approachable digital experiences. I care about the details—from a smooth interaction to the way a page feels on every screen.",
+  "skills": [
+    "HTML & CSS",
+    "JavaScript",
+    "React"
+  ],
+  "email": "aaftaabahmadkhan.mail@gmail.com",
+  "focusTitle": "Software Engineering and related roles",
+  "focusDescription": "Accessible interfaces, tiny details, and better everyday experiences.",
+  "location": "Based in Noida, Uttar Pradesh",
+  "availability": "Open to collaboration"
+}
