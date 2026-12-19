@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f3ef">
+  <title>Skill Vault — Admin</title>
+  <style>
+    :root { color-scheme:dark; --page:#171a18; --card:#202522; --ink:#f3f4ee; --muted:#a3aaa1; --line:#343b35; --accent:#b8ef69; --soft:#292f2a; --shadow:0 20px 70px rgba(0,0,0,.28); }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; padding:25px 18px 50px; background:radial-gradient(ellipse at 14% 0%,rgba(184,239,105,.14),transparent 30%),var(--page); color:var(--ink); font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
+    button,input,textarea { font:inherit; }
+    .shell { width:min(100%,780px); margin:auto; }
+    header { display:flex; justify-content:space-between; align-items:center; margin-bottom:25px; }
+    .brand { display:flex; align-items:center; gap:10px; color:var(--muted); font-size:12px; font-weight:700; letter-spacing:.13em; text-transform:uppercase; }
+    .mark { display:grid; place-items:center; width:29px; height:29px; border:1px solid var(--line); border-radius:9px; color:var(--ink); }
+    a { color:var(--ink); }
+    .back { font-size:13px; font-weight:650; text-decoration:none; }
+    .back:hover { text-decoration:underline; }
+    .panel { padding:clamp(22px,5vw,38px); border:1px solid var(--line); border-radius:22px; background:var(--card); box-shadow:var(--shadow); }
+    .eyebrow { margin:0 0 8px; color:var(--muted); font-size:10px; font-weight:750; letter-spacing:.15em; text-transform:uppercase; }
+    h1 { margin:0; font-size:clamp(27px,5vw,36px); letter-spacing:-.045em; }
+    .sub { margin:9px 0 24px; color:var(--muted); font-size:14px; line-height:1.6; }
+    .grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+    .field { display:flex; flex-direction:column; gap:7px; }
+    .field.full { grid-column:1/-1; }
+    label { font-size:12px; font-weight:700; }
+    input,textarea { width:100%; padding:11px 12px; border:1px solid var(--line); border-radius:10px; outline:none; background:var(--card); color:var(--ink); font-size:14px; }
+    textarea { min-height:88px; resize:vertical; line-height:1.5; }
+    input:focus,textarea:focus { border-color:#83b844; box-shadow:0 0 0 3px rgba(184,239,105,.25); }
+    .hint { margin:0; color:var(--muted); font-size:11px; }
+    .skill-list { display:grid; gap:9px; }
+    .skill-row { display:flex; align-items:center; gap:8px; }
+    .skill-row input { flex:1; }
+    .remove-skill { width:40px; height:40px; flex:0 0 auto; border:1px solid var(--line); border-radius:10px; background:var(--soft); color:var(--ink); font-size:19px; cursor:pointer; }
+    .add-skill { align-self:flex-start; padding:8px 11px; border:1px solid var(--line); border-radius:9px; background:var(--soft); color:var(--ink); font-size:12px; font-weight:650; cursor:pointer; }
+    .actions { display:flex; align-items:center; gap:12px; margin-top:21px; }
+    .primary { padding:11px 16px; border:0; border-radius:10px; background:var(--ink); color:var(--card); font-size:13px; font-weight:700; cursor:pointer; }
+    .primary:hover { opacity:.85; }
+    .secondary { border:0; background:none; color:var(--muted); font-size:12px; cursor:pointer; text-decoration:underline; }
+    .message { min-height:19px; margin:12px 0 0; color:var(--muted); font-size:12px; }
+    .login { width:min(100%,430px); margin:8vh auto 0; }
+    .login .grid { grid-template-columns:1fr; }
+    .note { margin-top:20px; padding:12px 14px; border:1px solid var(--line); border-radius:11px; background:var(--soft); color:var(--muted); font-size:11px; line-height:1.6; }
+    .toolbar { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:22px; padding-top:19px; border-top:1px solid var(--line); }
+    .logout { padding:10px 16px; border:1px solid var(--line); border-radius:9px; background:var(--soft); color:var(--ink); font-size:14px; font-weight:700; cursor:pointer; }
+    @media(max-width:560px) { .grid { grid-template-columns:1fr; } .field.full { grid-column:auto; } header { margin-bottom:16px; } .actions { align-items:flex-start; flex-direction:column; } }
+    @media(prefers-reduced-motion:reduce) { *,*::before,*::after { scroll-behavior:auto!important; transition-duration:.01ms!important; } }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header><div class="brand"><span class="mark">SV</span> Skill Vault</div><a class="back" href="index.html">← View profile</a></header>
+    <section class="panel login" id="loginPanel" aria-labelledby="loginHeading">
+      <p class="eyebrow">Private area</p><h1 id="loginHeading">Admin sign in</h1>
+      <p class="sub">Sign in to update the information shown on your Skill Vault profile.</p>
+      <form id="loginForm">
+        <div class="grid">
+          <div class="field"><label for="loginEmail">Email address</label><input id="loginEmail" type="email" autocomplete="username" required></div>
+          <div class="field"><label for="loginPassword">Password</label><input id="loginPassword" type="password" autocomplete="current-password" required></div>
+        </div>
+        <div class="actions"><button class="primary" type="submit">Sign in</button></div><p class="message" id="loginMessage" role="alert"></p>
+      </form>
+      <div class="note"><strong>Admin Credentials</strong><br>Email:- aaftaabahmadkhan.mail@gmail.com<br>Password:- 1234</div>
+    </section>
+    <section class="panel" id="editorPanel" hidden aria-labelledby="editorHeading">
+      <p class="eyebrow">Profile settings</p><h1 id="editorHeading">Edit your profile</h1>
+      <p class="sub">Update each profile detail below. Your changes are saved in this browser and appear on the main page.</p>
+      <form id="profileForm">
+        <div class="grid">
+          <div class="field"><label for="name">Name</label><input id="name" name="name" required maxlength="70"></div>
+          <div class="field"><label for="role">Professional role</label><input id="role" name="role" required maxlength="90"></div>
+          <div class="field full"><label for="bio">Introduction</label><textarea id="bio" name="bio" required maxlength="500"></textarea></div>
+          <div class="field full"><label>Technical skills</label><div class="skill-list" id="skillList"></div><button class="add-skill" id="addSkill" type="button">+ Add a skill</button></div>
+          <div class="field"><label for="email">Contact email</label><input id="email" name="email" type="email" required maxlength="100"></div>
+          <div class="field"><label for="focusTitle">Currently exploring title</label><input id="focusTitle" name="focusTitle" required maxlength="80"></div>
+          <div class="field full"><label for="focusDescription">Currently exploring description</label><textarea id="focusDescription" name="focusDescription" required maxlength="250"></textarea></div>
+          <div class="field"><label for="location">Location line</label><input id="location" name="location" required maxlength="80"></div>
+          <div class="field"><label for="availability">Collaboration line</label><input id="availability" name="availability" required maxlength="80"></div>
+        </div>
+        <div class="actions"><button class="primary" type="submit">Save profile</button></div>
+        <p class="message" id="saveMessage" role="status" aria-live="polite"></p>
+      </form>
+      <div class="toolbar"><span aria-hidden="true"></span><button class="logout" id="logoutButton" type="button">Sign out</button></div>
+    </section>
+  </main>
+  <script>
+    (() => {
+      const DEMO_EMAIL = 'aaftaabahmadkhan.mail@gmail.com';
+      const DEMO_PASSWORD = '1234';
+      const defaults = { name:'Alex Morgan', role:'Creative Frontend Developer', bio:'I turn thoughtful ideas into clear, approachable digital experiences. I care about the details—from a smooth interaction to the way a page feels on every screen.', skills:['HTML & CSS','JavaScript','React'], focusTitle:'Designing for people', focusDescription:'Accessible interfaces, tiny details, and better everyday experiences.', email:'alex.morgan@example.com', location:'Based in San Francisco, CA', availability:'Open to collaboration' };
+      const loginPanel = document.getElementById('loginPanel');
+      const editorPanel = document.getElementById('editorPanel');
+      const loginForm = document.getElementById('loginForm');
+      const profileForm = document.getElementById('profileForm');
+      const fields = ['name','role','bio','email','focusTitle','focusDescription','location','availability'];
+      function getProfile() {
+        try { return { ...defaults, ...JSON.parse(localStorage.getItem('skill-vault-profile') || '{}') }; }
+        catch { return { ...defaults }; }
+      }
+      function fillForm() {
+        const profile = getProfile();
+        fields.forEach(key => { profileForm.elements[key].value = profile[key] || ''; });
+        renderSkills(profile.skills || defaults.skills);
+      }
+      function renderSkills(skills) {
+        const list = document.getElementById('skillList');
+        list.replaceChildren();
+        skills.forEach((skill,index) => {
+          const row = document.createElement('div'); row.className = 'skill-row';
+          const input = document.createElement('input'); input.name = 'skills'; input.value = skill; input.maxLength = 80; input.setAttribute('aria-label', `Technical skill ${index+1}`); input.placeholder = 'e.g. JavaScript';
+          const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'remove-skill'; remove.textContent = '×'; remove.setAttribute('aria-label', `Remove skill ${index+1}`);
+          remove.addEventListener('click', () => row.remove());
+          row.append(input,remove); list.append(row);
+        });
+      }
+      function showEditor() { loginPanel.hidden = true; editorPanel.hidden = false; fillForm(); }
+      if (sessionStorage.getItem('skill-vault-admin') === 'signed-in') showEditor();
+      loginForm.addEventListener('submit', event => {
+        event.preventDefault();
+        const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+        const password = document.getElementById('loginPassword').value;
+        if (email === DEMO_EMAIL && password === DEMO_PASSWORD) {
+          sessionStorage.setItem('skill-vault-admin','signed-in');
+          document.getElementById('loginMessage').textContent = '';
+          showEditor();
+        } else document.getElementById('loginMessage').textContent = 'Email or password is incorrect. Please try again.';
+      });
+      profileForm.addEventListener('submit', event => {
+        event.preventDefault();
+        const data = Object.fromEntries(new FormData(profileForm).entries());
+        data.skills = new FormData(profileForm).getAll('skills').map(value => value.trim()).filter(Boolean);
+        localStorage.setItem('skill-vault-profile', JSON.stringify(data));
+        document.getElementById('saveMessage').textContent = 'Profile saved. Open the main page to see your changes.';
+      });
+      document.getElementById('addSkill').addEventListener('click', () => {
+        const skills = Array.from(document.querySelectorAll('#skillList input'),input => input.value);
+        skills.push(''); renderSkills(skills);
+        document.querySelector('#skillList input:last-of-type').focus();
+      });
+      document.getElementById('logoutButton').addEventListener('click', () => {
+        sessionStorage.removeItem('skill-vault-admin');
+        editorPanel.hidden = true;
+        loginPanel.hidden = false;
+        loginForm.reset();
+        document.getElementById('loginMessage').textContent = '';
+      });
+    })();
+  </script>
+</body>
+</html>
