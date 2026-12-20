@@ -8,8 +8,4 @@ Responsive personal profile website with a light/dark toggle, copy-email button,
 - `worker/index.js` serves and saves the shared profile in Cloudflare KV, so updates are available across browsers and devices.
 - `api-config.js` connects both pages to the Worker. GitHub Actions publishes the static site to GitHub Pages on pushes to `main`.
 
-## Develop and deploy
-
-Open `index.html` locally to preview the site. Deploy the Worker with Wrangler using `wrangler.toml`, then push site changes to `main` to publish through GitHub Pages.
-
 The Admin credentials shown in the demo page are public, and saved profile data is public. Anyone with the demo credentials can edit the profile; do not store private information here.
